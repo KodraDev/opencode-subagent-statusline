@@ -42,8 +42,8 @@
   ],
   "peerDependencies": {
     "@opencode/plugin": ">=2.0.23 <3",
-    "@opentui/core": ">=0.5.14 <0.7",
-    "@opentui/solid": ">=0.5.14 <0.7",
+    "@opentui/core": ">=0.5.14",
+    "@opentui/solid": ">=0.5.14",
     "solid-js": "^1.9.12"
   },
   "devDependencies": {
