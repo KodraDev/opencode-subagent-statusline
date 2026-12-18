@@ -1,25 +1,23 @@
-# Kodradev OpenCode Subagent Statusline
+# OpenCode Subagent Statusline
 
-A terminal plugin for **OpenCode V2** that shows subagent status, execution time, and token usage in the sidebar of the current session. It does not create subagents or add tools to the model.
+Track running subagents, spot failures, and open any child session from the **OpenCode V2** terminal sidebar. The panel shows elapsed time, token usage, and cost for each subagent, including nested ones.
 
-```text
-Subagents 2                    Browse
-● 1 running  ✓ 1 done
-Total 26k tokens · $0.0078
+| Detailed view | [Compact view](#customize-the-sidebar) |
+| --- | --- |
+| ![Subagents sidebar showing elapsed time, usage, a retry countdown, a documentation error, and a nested session](docs/images/subagents.png) | ![The same subagents in compact mode, with one line per session and a live retry countdown](docs/images/subagents-compact.png) |
 
-● Review authentication             …
-  ◷ 00:30 · 12.2k · $0.0041
-  claude-sonnet-4.5
-✓ ↳ Review components               …
-  ◷ 00:20 · 13.8k · $0.0037
-  claude-sonnet-4.5
-```
+Both screenshots use the same example data: six subagents, four visible and two collapsed. Select **+2 more** to see the rest.
 
-## Installation
+## Quick start
 
-Requires **OpenCode >=2.0.23 and <3**.
+Requires OpenCode `>=2.0.23 <3`. Choose **one** [configuration file](https://opencode.ai/docs/config):
 
-Add the package to your project's `opencode.jsonc`, keeping any existing plugins:
+| Scope | File |
+| --- | --- |
+| Current project | `opencode.jsonc` in the project root |
+| All projects | `~/.config/opencode/opencode.json` |
+
+Add the [npm package](https://www.npmjs.com/package/kodradev-opencode-subagent-statusline) to `plugins`. If the array already exists, append the package name and keep your other entries.
 
 ```jsonc
 {
@@ -28,44 +26,48 @@ Add the package to your project's `opencode.jsonc`, keeping any existing plugins
 }
 ```
 
-For all projects, add it to `~/.config/opencode/opencode.json` instead:
+Open the sidebar in a session that has used subagents. **Subagents** appears at the top. Click a title to open that session or select **Browse** to search all descendants.
+
+> The plugin monitors existing sessions. It doesn't launch subagents or add tools to the model. OpenCode loads the terminal component automatically, so you don't need a second entry in `cli.json`.
+
+## Navigate the panel
+
+With the sidebar visible, press **Ctrl+P** to open the command palette.
+
+| Action | Mouse | Keyboard |
+| --- | --- | --- |
+| Find a subagent | Click **Browse** | Choose **Browse subagents** and type a title |
+| Open a session | Click its title | Press **Enter** in the picker |
+| Read the full title, parent, or error | Click `…` | Press **F3** in the picker |
+| Show all rows or collapse the list | Click **+N more** or **Show fewer** | Choose **Expand subagent list** or **Collapse subagent list** |
+
+To assign your own shortcuts, use `subagent-statusline.browse`, `subagent-statusline.toggle`, or `subagent-statusline.retry` under [`keybinds` in `cli.json`](https://opencode.ai/docs/cli/keybinds).
+
+## Read the numbers
+
+**Total** includes every descendant, even when the list is collapsed. Each row counts only that subagent's own usage. In the screenshots, the four visible rows account for 38k tokens. The two hidden rows add 5.5k, bringing the total to 43.5k.
+
+- **Status:** Rows appear in priority order: `●` running, `×` error, `○` pending, `‖` interrupted, `✓` done. A failure reason or live retry countdown takes the model's place when available.
+- **Nesting:** `↳` marks a nested subagent. `↳2` means two levels below a direct child. Rows are sorted by status, so use `…` to identify the parent.
+- **Time:** `◷` adds up active runs and excludes pauses between them. `~` marks an estimate from partial history. `--:--` means timing is unavailable or still loading.
+- **Tokens:** Counts include input, output, reasoning, cache reads, and cache writes.
+- **Cost:** `$0.00` indicates a known free model. `—` means cost is unknown. `≥$0.12` means the known costs add up to $0.12 and some subagents have no price yet.
+
+## Customize the sidebar
+
+**Compact mode** changes how much space each subagent takes. In v0.2.0, you enable it in the plugin configuration. The **Expand** and **Collapse** commands only change how many subagents appear.
+
+To match the compact screenshot, replace the package name in `plugins` with the object below. Keep any other plugin entries. Set `compact` to `false` to restore the detailed view.
 
 ```jsonc
 {
-  "plugins": ["kodradev-opencode-subagent-statusline"]
-}
-```
-
-Show the sidebar. Configure the package once; OpenCode loads its terminal component automatically.
-
-## How it works
-
-- The **Subagents** panel appears at the top of the sidebar when the current session has child sessions, including nested descendants.
-- Running subagents appear first, followed by errors, pending, interrupted and completed sessions. A `↳` marks nested sessions; the number indicates deeper nesting. The list scrolls when it exceeds `maxHeight`.
-- The summary includes every descendant, even collapsed rows. Each row counts only its own input, output, reasoning and cache tokens. Cost shows `$0.00` for a confirmed free model and `—` when pricing is unknown. `≥` marks a positive subtotal when some costs are unavailable.
-- Execution time excludes pauses. `~` marks a partial estimate, such as the last known run while history loads. `--:--` means no duration is available. OpenCode stores up to 200 timing records across terminal instances. The previous `timings.json` is read only as a fallback.
-- The third line shows the model, failure reason or live retry countdown. A loading indicator appears after 300 ms. If discovery fails, select the retry message or **Retry loading subagents** in the command palette.
-
-## Navigation
-
-- Click a title to open the session or `…` to see the full title, parent, usage and failure details. `+N more` expands the list and `Show fewer` collapses it.
-- Select **Browse** or use **Browse subagents** in the command palette to search all descendants. Press **Enter** to open a session or **F3** for details.
-- With the sidebar visible, use **Expand subagent list** or **Collapse subagent list** in the palette. Custom shortcuts can target `subagent-statusline.browse` and `subagent-statusline.toggle` in `cli.json` under `keybinds`.
-
-## Options
-
-Use the object form in your chosen configuration file:
-
-```jsonc
-{
+  "$schema": "https://opencode.ai/config.json",
   "plugins": [
     {
       "package": "kodradev-opencode-subagent-statusline",
       "options": {
-        "maxItems": 3,
-        "maxHeight": 12,
-        "compact": false,
-        "showTokens": true
+        "compact": true,
+        "maxItems": 4
       }
     }
   ]
@@ -74,10 +76,18 @@ Use the object form in your chosen configuration file:
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `maxItems` | `3` | Initial row limit, clamped to 1–50. Running subagents are always included. |
-| `maxHeight` | `12` | Maximum number of terminal lines for the scrollable list, clamped to 1–50. |
-| `compact` | `false` | Show one line per session with its status, title and duration or retry countdown. |
-| `showTokens` | `true` | Show token usage next to execution time. |
+| `compact` | `false` | Use one line per subagent. Open `…` for usage and model details. |
+| `maxItems` | `3` | Number of subagents in the collapsed list (1–50). All running subagents are included, even above this limit. |
+| `maxHeight` | `12` | Maximum height of the list in terminal lines (1–50). Scroll to see rows beyond this height. |
+| `showTokens` | `true` | Show token counts in the summary, rows, and details. |
+
+## Troubleshooting
+
+**The panel is missing.** Check that the sidebar is visible and the current session has child sessions. Run `opencode plugin list` from the project directory to verify that the plugin is active.
+
+**The panel says “Could not load subagents”.** Click the retry message or choose **Retry loading subagents** in the command palette.
+
+**A duration is approximate after reopening OpenCode.** The plugin uses the latest available run while it retrieves execution history. OpenCode shares up to 200 cached timing records across terminals. Older installations' `timings.json` is read only as a fallback.
 
 ## Contributing
 
