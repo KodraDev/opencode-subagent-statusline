@@ -60,7 +60,19 @@ function hasMeta(row: Subagent) {
 }
 
 function SubagentPanel(props: { context: Plugin.Context; sessionID: string; options: Options }) {
-  const { context, options } = props
+  const { context } = props
+  // A choice made in the panel wins over the configured default and survives restarts.
+  const [preferences, updatePreferences] = context.storage.store<{ compact?: boolean }>("preferences", { initial: {} })
+  const options = {
+    get compact() { return preferences.compact ?? props.options.compact },
+    get maxItems() { return props.options.maxItems },
+    get maxHeight() { return props.options.maxHeight },
+    get showTokens() { return props.options.showTokens },
+  }
+  const toggleCompact = () => {
+    const next = !options.compact
+    void updatePreferences((draft) => { draft.compact = next }).catch(() => {})
+  }
   const tracker = createSubagentTracker(context, props.sessionID)
   const theme = () => context.theme
   const [now, setNow] = createSignal(Date.now())
@@ -147,6 +159,14 @@ function SubagentPanel(props: { context: Plugin.Context; sessionID: string; opti
         run: toggle,
       },
       {
+        id: "subagent-statusline.compact",
+        title: options.compact ? "Show detailed subagent view" : "Show compact subagent view",
+        group: "Subagents",
+        palette: true,
+        enabled: () => tracker.rows().length > 0,
+        run: toggleCompact,
+      },
+      {
         id: "subagent-statusline.retry",
         title: "Retry loading subagents",
         group: "Subagents",
@@ -179,7 +199,12 @@ function SubagentPanel(props: { context: Plugin.Context; sessionID: string; opti
         <box flexDirection="row" justifyContent="space-between">
           <text fg={theme().text.base}><b>Subagents</b>{tracker.rows().length ? ` ${tracker.rows().length}` : ""}</text>
           <Show when={tracker.rows().length > 0}>
-            <text fg={theme().text.action.primary.base} selectable={false} onMouseUp={() => { void browse() }}>Browse</text>
+            <box flexDirection="row" gap={1}>
+              <text fg={theme().text.action.primary.base} selectable={false} onMouseUp={toggleCompact}>
+                {options.compact ? "Detailed" : "Compact"}
+              </text>
+              <text fg={theme().text.action.primary.base} selectable={false} onMouseUp={() => { void browse() }}>Browse</text>
+            </box>
           </Show>
         </box>
         <Show when={loading()}>

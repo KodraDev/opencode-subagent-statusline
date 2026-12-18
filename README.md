@@ -41,7 +41,7 @@ With the sidebar visible, press **Ctrl+P** to open the command palette.
 | Read the full title, parent, or error | Click `…` | Press **F3** in the picker |
 | Show all rows or collapse the list | Click **+N more** or **Show fewer** | Choose **Expand subagent list** or **Collapse subagent list** |
 
-To assign your own shortcuts, use `subagent-statusline.browse`, `subagent-statusline.toggle`, or `subagent-statusline.retry` under [`keybinds` in `cli.json`](https://opencode.ai/docs/cli/keybinds).
+To assign your own shortcuts, use `subagent-statusline.browse`, `subagent-statusline.toggle`, `subagent-statusline.compact`, or `subagent-statusline.retry` under [`keybinds` in `cli.json`](https://opencode.ai/docs/cli/keybinds).
 
 ## Read the numbers
 
@@ -55,9 +55,9 @@ To assign your own shortcuts, use `subagent-statusline.browse`, `subagent-status
 
 ## Customize the sidebar
 
-**Compact mode** changes how much space each subagent takes. In v0.2.0, you enable it in the plugin configuration. The **Expand** and **Collapse** commands only change how many subagents appear.
+**Compact mode** changes how much space each subagent takes. Switch at any time by clicking **Compact** or **Detailed** in the panel header, or by choosing **Show compact subagent view** or **Show detailed subagent view** in the command palette. OpenCode remembers your choice across restarts, and it takes precedence over the `compact` option below. The **Expand** and **Collapse** commands only change how many subagents appear.
 
-To match the compact screenshot, replace the package name in `plugins` with the object below. Keep any other plugin entries. Set `compact` to `false` to restore the detailed view.
+To start in compact mode on a new install, replace the package name in `plugins` with the object below. Keep any other plugin entries.
 
 ```jsonc
 {
@@ -76,7 +76,7 @@ To match the compact screenshot, replace the package name in `plugins` with the 
 
 | Option | Default | Description |
 | --- | --- | --- |
-| `compact` | `false` | Use one line per subagent. Open `…` for usage and model details. |
+| `compact` | `false` | Default view: one line per subagent. A choice made in the panel overrides it. |
 | `maxItems` | `3` | Number of subagents in the collapsed list (1–50). All running subagents are included, even above this limit. |
 | `maxHeight` | `12` | Maximum height of the list in terminal lines (1–50). Scroll to see rows beyond this height. |
 | `showTokens` | `true` | Show token counts in the summary, rows, and details. |
